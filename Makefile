@@ -5,6 +5,7 @@ TARGET = omega
 CC = gcc
 
 CFLAGS = -g -MMD -DNORMALUNIX -DLINUX
+CFLAGS += -Wno-implicit-int -Wno-implicit-function-declaration
 LDFLAGS = -lm
 
 O = build

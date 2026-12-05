@@ -141,7 +141,7 @@ void I_StopSong(int handle)
   }
 }
 
-void I_PlaySong(int handle, boolean looping)
+void I_PlaySong(int handle, int looping)
 {
   int rc;
   rc = MUS_ChainSong(handle, looping ? handle : -1);

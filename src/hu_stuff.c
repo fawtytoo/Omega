@@ -291,7 +291,7 @@ void HU_Start(void)
 
   // create the map title widget
   HUlib_initTextLine(&w_title, HU_TITLEX, HU_TITLEY, hu_font, HU_FONTSTART);
-  if (comercial)
+  if (commercial)
     s = HU_TITLE2;
   else
     s = HU_TITLE;

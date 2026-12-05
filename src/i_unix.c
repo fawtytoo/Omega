@@ -130,61 +130,6 @@ int  I_GetTime (void)
 }
 
 /*
- *      MUSIC & SFX API
- */
-
-void I_SetMusicVolume(int volume) { }
-void I_SetSfxVolume(int volume) { }
-
-// GENERAL SFX API
-
-void I_SetChannels(int channels) { }
-int I_GetSfxLumpNum(sfxinfo_t *sfx)
-{
-  char namebuf[9];
-  sprintf(namebuf, "ds%s", sfx->name);
-  return W_GetNumForName(namebuf);
-}
-int I_StartSound (int id, void *data, int vol, int sep, int pitch, int priority)
-{
-    if (sndserver)
-    {
-        fprintf(sndserver, "p%2.2x%2.2x%2.2x%2.2x\n", id, pitch, vol, sep);
-        fflush(sndserver);
-    }
-}
-void I_StopSound (int handle) { }
-int I_SoundIsPlaying(int handle) { return gametic < handle; }
-void I_UpdateSoundParams(int handle, int vol, int sep, int pitch) { }
-
-// MUSIC API
-
-static int looping=0, musicdies=-1;
-
-void I_StopSong(int handle) { looping = 0; musicdies = 0; }
-void I_PauseSong (int handle) { }
-void I_ResumeSong (int handle) { }
-void I_PlaySong(int handle, int looping)
-{
-  musicdies = gametic + TICRATE*30;
-}
-void I_UnRegisterSong(int handle) {}
-int I_RegisterSong(void *data) { return 1; }
-int I_QrySongPlaying(int handle)
-{
-  return looping || musicdies > gametic;
-}
-
-void I_ShutdownSound(void)
-{
-    if (sndserver)
-    {
-        fprintf(sndserver, "q\n");
-        fflush(sndserver);
-    }
-}
-
-/*
 ====================
 =
 = I_Init
