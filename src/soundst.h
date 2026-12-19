@@ -42,13 +42,6 @@ struct sfxinfo_struct
   int lumpnum;      // lump number of sfx
 };
 
-typedef struct
-{
-  sfxinfo_t *sfxinfo;       // sound information (if null, channel avail.)
-  void *origin;     // origin of sound
-  int handle;           // handle of the sound being played
-} channel_t;
-
 enum {Music, Sfx, SfxLink};
 enum {PC=1, Adlib=2, SB=4, Midi=8}; // cards available
 enum {sfxThrowOut=-1, sfxNotUsed=0};

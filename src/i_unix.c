@@ -133,10 +133,84 @@ int  I_GetTime (void)
  *      MUSIC & SFX API
  */
 
+static SDL_AudioDeviceID    sdlAudio;
+
+typedef struct
+{
+    short       type;
+    short       rate;
+    int         length;
+    byte        data;
+}
+type3_t;
+
+typedef struct
+{
+    byte    *sample;
+    int     length;
+    int     left, right;
+}
+channel_t;
+
+static channel_t    sndChannel[8]; // the set of channels available
+
 void I_SetMusicVolume(int volume) { }
 void I_SetSfxVolume(int volume) { }
 
 // GENERAL SFX API
+
+static void OutputSound(void *unused, Uint8 *stream, int length)
+{
+    (void)unused;
+
+    short       *output = (short *)stream;
+
+    channel_t   *channel;
+    int         sample;
+    int         buffer[2], *dl = &buffer[0], *dr = &buffer[1];
+    int         i;
+
+    length /= sizeof(short) * 2;
+
+    while (length--)
+    {
+        *dl = *dr = 0;
+        channel = &sndChannel[0];
+        for (i = 0; i < 8; i++, channel++)
+        {
+            if (channel->length > 0)
+            {
+                sample = *channel->sample - 128;
+                channel->sample++;
+                channel->length--;
+
+                *dl += channel->left * sample;
+                *dr += channel->right * sample;
+            }
+        }
+
+        if (*dl > 0x7fff)
+        {
+            *dl = 0x7fff;
+        }
+        else if (*dl < -0x8000)
+        {
+            *dl = -0x8000;
+        }
+
+        if (*dr > 0x7fff)
+        {
+            *dr = 0x7fff;
+        }
+        else if (*dr < -0x8000)
+        {
+            *dr = -0x8000;
+        }
+
+        *output++ = *dl;
+        *output++ = *dr;
+    }
+}
 
 void I_SetChannels(int channels) { }
 int I_GetSfxLumpNum(sfxinfo_t *sfx)
@@ -145,12 +219,40 @@ int I_GetSfxLumpNum(sfxinfo_t *sfx)
   sprintf(namebuf, "ds%s", sfx->name);
   return W_GetNumForName(namebuf);
 }
-int I_StartSound (int id, void *data, int vol, int sep, int pitch, int priority)
+
+void I_UpdateSoundParams(int handle, int vol, int sep, int pitch)
 {
+    (void)pitch;
+
+    channel_t   *channel = &sndChannel[handle];
+
+    channel->left = vol * (255 - sep) >> 8;
+    channel->right = vol * sep >> 8;
 }
-void I_StopSound (int handle) { }
-int I_SoundIsPlaying(int handle) { return gametic < handle; }
-void I_UpdateSoundParams(int handle, int vol, int sep, int pitch) { }
+
+int I_StartSound(int handle, void *data, int vol, int sep, int pitch, int priority)
+{
+    (void)priority;
+
+    channel_t   *channel = &sndChannel[handle];
+    type3_t     *type3 = (type3_t *)data;
+
+    channel->sample = &type3->data;
+    channel->length = type3->length;
+    I_UpdateSoundParams(handle, vol, sep, pitch);
+
+    return handle;
+}
+
+void I_StopSound (int handle)
+{
+    sndChannel[handle].length = 0;
+}
+
+int I_SoundIsPlaying(int handle)
+{
+    return sndChannel[handle].length > 0;
+}
 
 // MUSIC API
 
@@ -172,6 +274,24 @@ int I_QrySongPlaying(int handle)
 
 void I_ShutdownSound(void)
 {
+    SDL_CloseAudioDevice(sdlAudio);
+    SDL_QuitSubSystem(SDL_INIT_AUDIO);
+}
+
+void I_StartupSound()
+{
+    SDL_AudioSpec   want;
+
+    SDL_InitSubSystem(SDL_INIT_AUDIO);
+
+    want.freq = 11025;
+    want.channels = 2;
+    want.format = AUDIO_S16SYS;
+    want.samples = 128;
+    want.callback = OutputSound;
+    sdlAudio = SDL_OpenAudioDevice(NULL, 0, &want, NULL, 0);
+
+    SDL_PauseAudioDevice(sdlAudio, SDL_FALSE);
 }
 
 /*
@@ -406,6 +526,7 @@ void I_InitGraphics()
 
 void I_Init (void)
 {
+    I_StartupSound();
 
 //  I_InitGraphics();
 

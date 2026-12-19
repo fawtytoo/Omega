@@ -5,6 +5,13 @@
 static int snd_SfxVolume; // maximum volume of a sound effect
 static int snd_MusicVolume; // maximum volume of music
 
+typedef struct
+{
+  sfxinfo_t *sfxinfo;       // sound information (if null, channel avail.)
+  void *origin;     // origin of sound
+  int handle;           // handle of the sound being played
+} channel_t;
+
 static channel_t *channels; // the set of channels available
 static boolean mus_paused;      // whether songs are mus_paused
 
@@ -341,7 +348,7 @@ void S_StartSoundAtVolume(void *origin_p, int sfx_id, int volume)
   if (sfx->usefulness++ < 0) sfx->usefulness = 1;
 
   channels[cnum].handle =
-    I_StartSound(sfx_id, sfx->data, volume, sep, pitch, priority);
+    I_StartSound(cnum, sfx->data, volume, sep, pitch, priority);
 
 }
 
