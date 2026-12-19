@@ -111,7 +111,7 @@ void I_PlaySong(int handle, int looping);
 void I_StopSong(int handle);
 // stops a song over 3 seconds.
 
-int I_RegisterSong(void *data);
+int I_RegisterSong(void *, int);
 // registers a song handle to song data
 
 void I_UnRegisterSong(int handle);

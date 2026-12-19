@@ -1073,7 +1073,7 @@ mprintf ("I_Init: Setting up machine state.\n");
 mprintf ("D_CheckNetGame: Checking network game status.\n");
     D_CheckNetGame ();
 mprintf ("S_Init: Setting up sound.\n");
-    S_Init (sfxVolume*8,musicVolume*8);
+    S_Init(sfxVolume * 8, musicVolume);
 mprintf ("HU_Init: Setting up heads up display.\n");
     HU_Init ();
 mprintf ("ST_Init: Init status bar.\n");

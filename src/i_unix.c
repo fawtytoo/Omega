@@ -17,6 +17,8 @@
 
 #include "doomdef.h"
 
+#include "i_midi.h"
+
 int isCyberPresent;
 
 void NetSend (void);
@@ -154,7 +156,16 @@ channel_t;
 
 static channel_t    sndChannel[8]; // the set of channels available
 
-void I_SetMusicVolume(int volume) { }
+static int      volumeLUT[16] =
+{
+    0, 1, 3, 6, 10, 15, 21, 28, 36, 46, 57, 69, 82, 96, 111, 127
+};
+
+void I_SetMusicVolume(int volume)
+{
+    Midiplay_SetVolume(volumeLUT[volume]);
+}
+
 void I_SetSfxVolume(int volume) { }
 
 // GENERAL SFX API
@@ -175,6 +186,8 @@ static void OutputSound(void *unused, Uint8 *stream, int length)
     while (length--)
     {
         *dl = *dr = 0;
+        Midiplay_Output(buffer);
+
         channel = &sndChannel[0];
         for (i = 0; i < 8; i++, channel++)
         {
@@ -256,20 +269,44 @@ int I_SoundIsPlaying(int handle)
 
 // MUSIC API
 
-static int looping=0, musicdies=-1;
+void I_StopSong(int handle)
+{
+    (void)handle;
 
-void I_StopSong(int handle) { looping = 0; musicdies = 0; }
-void I_PauseSong (int handle) { }
-void I_ResumeSong (int handle) { }
+    Midiplay_Play(0);
+}
+
+void I_PauseSong(int handle)
+{
+    (void)handle;
+
+    Midiplay_Play(0);
+}
+
+void I_ResumeSong(int handle)
+{
+    (void)handle;
+
+    Midiplay_Play(1);
+}
+
 void I_PlaySong(int handle, int looping)
 {
-  musicdies = gametic + TICRATE*30;
+    Midiplay_Loop(looping);
+    Midiplay_Play(1);
 }
 void I_UnRegisterSong(int handle) {}
-int I_RegisterSong(void *data) { return 1; }
+
+int I_RegisterSong(void *data, int size)
+{
+    Midiplay_Load(data, size);
+}
+
 int I_QrySongPlaying(int handle)
 {
-  return looping || musicdies > gametic;
+    (void)handle;
+
+    return Midiplay_IsPlaying();
 }
 
 void I_ShutdownSound(void)
@@ -290,6 +327,8 @@ void I_StartupSound()
     want.samples = 128;
     want.callback = OutputSound;
     sdlAudio = SDL_OpenAudioDevice(NULL, 0, &want, NULL, 0);
+
+    Midiplay_Init(11025, W_CacheLumpName("GENMIDI", PU_STATIC));
 
     SDL_PauseAudioDevice(sdlAudio, SDL_FALSE);
 }

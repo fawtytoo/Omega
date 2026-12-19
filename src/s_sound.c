@@ -28,7 +28,6 @@ void S_SetMusicVolume(int volume)
   if (volume < 0 || volume > 127)
     I_Error("Attempt to set music volume at %d", volume);
 
-  I_SetMusicVolume(127);
   I_SetMusicVolume(volume);
   snd_MusicVolume = volume;
 
@@ -88,7 +87,7 @@ void S_ChangeMusic(int musicnum, int looping)
   #ifdef __WATCOMC__
   _dpmi_lockregion(music->data, lumpinfo[music->lumpnum].size);
   #endif
-  music->handle = I_RegisterSong(music->data);
+  music->handle = I_RegisterSong(music->data, W_LumpLength(music->lumpnum));
 
   // play it
   I_PlaySong(music->handle, looping);
