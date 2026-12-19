@@ -12,6 +12,9 @@
 #include <netinet/in.h>
 #include <errno.h>
 #include <unistd.h>
+
+#include <SDL2/SDL.h>
+
 #include "doomdef.h"
 
 int isCyberPresent;
@@ -175,16 +178,35 @@ void I_ShutdownSound(void)
  *      GFX & INPUT API
  */
 
+static SDL_Window       *sdlWindow;
+static SDL_Renderer     *sdlRenderer;
+static SDL_Texture      *sdlTexture;
+static SDL_Surface      *sdlSurface, *sdlSurface8;
+
+byte                    *destscreen;
+
 void I_StartTic()
 {
 }
 
 void I_ReadScreen(byte *screen)
 {
+    memcpy(screen, screens[0], SCREENWIDTH * SCREENHEIGHT);
 }
 
 void I_SetPalette(byte *palette)
 {
+    int         i;
+    SDL_Color   colors[256];
+
+    for (i = 0; i < 256; i++)
+    {
+        colors[i].r = gammatable[usegamma][*palette++];
+        colors[i].g = gammatable[usegamma][*palette++];
+        colors[i].b = gammatable[usegamma][*palette++];
+    }
+
+    SDL_SetPaletteColors(sdlSurface8->format->palette, colors, 0, 256);
 }
 
 void I_StartFrame()
@@ -197,14 +219,39 @@ void I_UpdateNoBlit()
 
 void I_FinishUpdate()
 {
+    I_ReadScreen(destscreen);
+
+    SDL_LockTextureToSurface(sdlTexture, NULL, &sdlSurface);
+    SDL_BlitSurface(sdlSurface8, NULL, sdlSurface, NULL);
+    SDL_UnlockTexture(sdlTexture);
+
+    SDL_RenderCopy(sdlRenderer, sdlTexture, NULL, NULL);
+    SDL_RenderPresent(sdlRenderer);
 }
 
 void I_ShutdownGraphics()
 {
+    SDL_FreeSurface(sdlSurface8);
+    SDL_DestroyTexture(sdlTexture);
+    SDL_DestroyRenderer(sdlRenderer);
+    SDL_DestroyWindow(sdlWindow);
+
+    SDL_QuitSubSystem(SDL_INIT_VIDEO);
 }
 
 void I_InitGraphics()
 {
+    SDL_InitSubSystem(SDL_INIT_VIDEO);
+
+    sdlWindow = SDL_CreateWindow("Omega", 0, 0, 0, 0, SDL_WINDOW_FULLSCREEN_DESKTOP);
+    sdlRenderer = SDL_CreateRenderer(sdlWindow, -1, 0);
+
+    sdlTexture = SDL_CreateTexture(sdlRenderer, SDL_PIXELFORMAT_RGB24, SDL_TEXTUREACCESS_STREAMING, SCREENWIDTH, SCREENHEIGHT);
+
+    sdlSurface8 = SDL_CreateRGBSurface(0, SCREENWIDTH, SCREENHEIGHT, 8, 0, 0, 0, 0);
+    destscreen = (byte *)sdlSurface8->pixels;
+
+    SDL_ShowCursor(SDL_DISABLE);
 }
 
 /*
