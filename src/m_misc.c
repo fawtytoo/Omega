@@ -257,7 +257,6 @@ extern  int snd_Mport;
 #endif
 
 #ifdef NORMALUNIX
-extern  char *sndserver_filename;
 extern  int mb_used;
 #endif
 
@@ -332,7 +331,6 @@ default_t   defaults[] =
 {"key_strafe",&key_strafe, KEY_RALT},
 {"key_speed",&key_speed, KEY_RSHIFT},
 
-{"sndserver", (int *) &sndserver_filename, (int) "sndserver"},
 {"mb_used", &mb_used, 2},
 
 #endif
