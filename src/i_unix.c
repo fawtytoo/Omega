@@ -172,6 +172,42 @@ void I_ShutdownSound(void)
 }
 
 /*
+ *      GFX & INPUT API
+ */
+
+void I_StartTic()
+{
+}
+
+void I_ReadScreen(byte *screen)
+{
+}
+
+void I_SetPalette(byte *palette)
+{
+}
+
+void I_StartFrame()
+{
+}
+
+void I_UpdateNoBlit()
+{
+}
+
+void I_FinishUpdate()
+{
+}
+
+void I_ShutdownGraphics()
+{
+}
+
+void I_InitGraphics()
+{
+}
+
+/*
 ====================
 =
 = I_Init
