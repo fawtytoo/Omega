@@ -185,8 +185,150 @@ static SDL_Surface      *sdlSurface, *sdlSurface8;
 
 byte                    *destscreen;
 
+static void PostKey(evtype_t type, int sym)
+{
+    event_t     event;
+
+    switch (sym)
+    {
+      case SDLK_LEFT:
+        event.data1 = KEY_LEFTARROW;
+        break;
+
+      case SDLK_RIGHT:
+        event.data1 = KEY_RIGHTARROW;
+        break;
+
+      case SDLK_UP:
+        event.data1 = KEY_UPARROW;
+        break;
+
+      case SDLK_DOWN:
+        event.data1 = KEY_DOWNARROW;
+        break;
+
+      case SDLK_ESCAPE:
+        event.data1 = KEY_ESCAPE;
+        break;
+
+      case SDLK_RETURN:
+        event.data1 = KEY_ENTER;
+        break;
+
+      case SDLK_TAB:
+        event.data1 = KEY_TAB;
+        break;
+
+      case SDLK_F1:
+        event.data1 = KEY_F1;
+        break;
+
+      case SDLK_F2:
+        event.data1 = KEY_F2;
+        break;
+
+      case SDLK_F3:
+        event.data1 = KEY_F3;
+        break;
+
+      case SDLK_F4:
+        event.data1 = KEY_F4;
+        break;
+
+      case SDLK_F5:
+        event.data1 = KEY_F5;
+        break;
+
+      case SDLK_F6:
+        event.data1 = KEY_F6;
+        break;
+
+      case SDLK_F7:
+        event.data1 = KEY_F7;
+        break;
+
+      case SDLK_F8:
+        event.data1 = KEY_F8;
+        break;
+
+      case SDLK_F9:
+        event.data1 = KEY_F9;
+        break;
+
+      case SDLK_F10:
+        event.data1 = KEY_F10;
+        break;
+
+      case SDLK_F11:
+        event.data1 = KEY_F11;
+        break;
+
+      case SDLK_F12:
+        event.data1 = KEY_F12;
+        break;
+
+      case SDLK_BACKSPACE:
+        event.data1 = KEY_BACKSPACE;
+        break;
+
+      case SDLK_PAUSE:
+        event.data1 = KEY_PAUSE;
+        break;
+
+      case SDLK_KP_EQUALS:
+      case SDLK_EQUALS:
+        event.data1 = KEY_EQUALS;
+        break;
+
+      case SDLK_KP_MINUS:
+      case SDLK_MINUS:
+        event.data1 = KEY_MINUS;
+        break;
+
+      case SDLK_LSHIFT:
+      case SDLK_RSHIFT:
+        event.data1 = KEY_RSHIFT;
+        break;
+
+      case SDLK_LCTRL:
+      case SDLK_RCTRL:
+        event.data1 = KEY_RCTRL;
+        break;
+
+      case SDLK_LALT:
+      case SDLK_RALT:
+        event.data1 = KEY_RALT;
+        break;
+
+      default:
+        event.data1 = sym;
+        break;
+    }
+
+    event.type = type;
+    D_PostEvent(&event);
+}
+
 void I_StartTic()
 {
+    SDL_Event       event;
+
+    while (SDL_PollEvent(&event))
+    {
+        switch (event.type)
+        {
+          case SDL_KEYDOWN:
+            PostKey(ev_keydown, event.key.keysym.sym);
+            break;
+
+          case SDL_KEYUP:
+            PostKey(ev_keyup, event.key.keysym.sym);
+            break;
+
+          default:
+            break;
+        }
+    }
 }
 
 void I_ReadScreen(byte *screen)
