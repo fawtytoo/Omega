@@ -626,15 +626,10 @@ fixed_t FixedDiv2 (fixed_t a, fixed_t b);
     modify exact [eax edx]
 #endif
 
-#ifdef __BIG_ENDIAN__
 short ShortSwap(short);
 long LongSwap(long);
 #define SHORT(x)        ShortSwap(x)
 #define LONG(x)         LongSwap(x)
-#else
-#define SHORT(x)        (x)
-#define LONG(x)         (x)
-#endif
 
 //-----------
 //MEMORY ZONE

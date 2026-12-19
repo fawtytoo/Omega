@@ -24,11 +24,6 @@ int isCyberPresent;
 void NetSend (void);
 boolean NetListen (void);
 
-typedef union { short a; unsigned char b[sizeof(short)]; } s_endian;
-typedef union { long a; unsigned char b[sizeof(long)]; } l_endian;
-
-static s_endian endianness = { 1 };
-
 int mb_used = 6;
 
 void I_ReadCyberCmd(ticcmd_t *cmd)
@@ -45,29 +40,12 @@ ticcmd_t *I_BaseTiccmd(void)
 
 short ShortSwap (short dat)
 {
-
-//  if (endianness.b[0])
-//    return dat; // do not flip little-endian
-//  else
-    return ((dat&0xff)<<8) | ((dat>>8)&0xff);
-
+    return SDL_SwapLE16(dat);
 }
 
 long LongSwap (long dat)
 {
-
-//  if (endianness.b[0])
-//    return dat; // do not flip little-endian
-//  else // otherwise flip it
-//    return    ((l_endian) dat).b[0]
-//          + (((l_endian) dat).b[1] << 8)
-//          + (((l_endian) dat).b[2] << 16)
-//          + (((l_endian) dat).b[3] << 24);
-    return  (((unsigned)dat)>>24) |
-            ((dat>>8)&0xff00) |
-            ((dat<<8)&0xff0000) |
-            (dat<<24);
-
+    return SDL_SwapLE32(dat);
 }
 
 #if !defined(USEASM) && (!defined(__WATCOMC__) || !defined(__i386) || defined(NORMALUNIX))
