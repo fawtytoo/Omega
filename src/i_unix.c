@@ -24,9 +24,6 @@ typedef union { long a; unsigned char b[sizeof(long)]; } l_endian;
 
 static s_endian endianness = { 1 };
 
-FILE *sndserver=0;
-char *sndserver_filename;
-
 int mb_used = 6;
 
 void I_ReadCyberCmd(ticcmd_t *cmd)
@@ -147,11 +144,6 @@ int I_GetSfxLumpNum(sfxinfo_t *sfx)
 }
 int I_StartSound (int id, void *data, int vol, int sep, int pitch, int priority)
 {
-    if (sndserver)
-    {
-        fprintf(sndserver, "p%2.2x%2.2x%2.2x%2.2x\n", id, pitch, vol, sep);
-        fflush(sndserver);
-    }
 }
 void I_StopSound (int handle) { }
 int I_SoundIsPlaying(int handle) { return gametic < handle; }
@@ -177,11 +169,6 @@ int I_QrySongPlaying(int handle)
 
 void I_ShutdownSound(void)
 {
-    if (sndserver)
-    {
-        fprintf(sndserver, "q\n");
-        fflush(sndserver);
-    }
 }
 
 /*
@@ -194,23 +181,6 @@ void I_ShutdownSound(void)
 
 void I_Init (void)
 {
-
-    char buffer[256];
-
-    if (getenv("DOOMWADDIR"))
-        sprintf(buffer, "%s/%s", getenv("DOOMWADDIR"),
-            sndserver_filename);
-    else
-        sprintf(buffer, "%s", sndserver_filename);
-
-  // start sound process
-  if ( ! access(buffer, X_OK) )
-  {
-      strcat(buffer, " -quiet");
-      sndserver = popen(buffer, "w");
-  }
-  else
-    fprintf(stderr, "Could not start sound server [%s]\n", buffer);
 
 //  I_InitGraphics();
 
