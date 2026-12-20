@@ -1640,15 +1640,16 @@ void M_Drawer (void)
                 {
                     memset(string,0,40);
                     strncpy(string,messageString+start,i);
-                    start += i+1;
+                    start++;
                     break;
                 }
 
             if (i == strlen(messageString+start))
             {
                 strcpy(string,messageString+start);
-                start += i;
             }
+
+            start += i;
 
             x = 160 - M_StringWidth(string)/2;
             M_WriteText(x,y,string);
