@@ -268,6 +268,7 @@ extern  int             detailshift;        // 0 = high, 1 = low
 extern  void        (*colfunc) (void);
 extern  void        (*basecolfunc) (void);
 extern  void        (*fuzzcolfunc) (void);
+extern void (*transcolfunc)(void);
 extern  void        (*spanfunc) (void);
 
 int     R_PointOnSide (fixed_t x, fixed_t y, node_t *node);

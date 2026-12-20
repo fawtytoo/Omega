@@ -133,7 +133,7 @@ void R_DrawColumnLow (void)
 //  dccount++;
 #endif
 
-    dest = ylookup[dc_yl] + columnofs[dc_x];
+    dest = ylookup[dc_yl] + columnofs[dc_x << 1];
 
     fracstep = dc_iscale;
     frac = dc_texturemid + (dc_yl-centery)*fracstep;
@@ -141,6 +141,7 @@ void R_DrawColumnLow (void)
     do
     {
         *dest = dc_colormap[dc_source[(frac>>FRACBITS)&127]];
+        *(dest + 1) = *dest;
         dest += SCREENWIDTH;
         frac += fracstep;
     } while (count--);
@@ -222,6 +223,46 @@ void R_DrawFuzzColumn (void)
     } while (count--);
 }
 
+void R_DrawFuzzColumnLow()
+{
+    int         count;
+    byte        *dest;
+    fixed_t     frac, fracstep;
+
+    if (!dc_yl)
+    {
+        dc_yl = 1;
+    }
+    else if (dc_yh == viewheight - 1)
+    {
+        dc_yh = viewheight - 2;
+    }
+
+    count = dc_yh - dc_yl;
+    if (count < 0)
+    {
+        return;
+    }
+
+    dest = ylookup[dc_yl] + columnofs[dc_x << 1];
+
+    fracstep = dc_iscale;
+    frac = dc_texturemid + (dc_yl - centery) * fracstep;
+
+    do
+    {
+        *dest = colormaps[6 * 256 + dest[fuzzoffset[fuzzpos]]];
+        *(dest + 1) = *dest;
+        if (++fuzzpos == FUZZTABLE)
+        {
+            fuzzpos = 0;
+        }
+        dest += SCREENWIDTH;
+        frac += fracstep;
+    }
+    while (count--);
+}
+
 /*
 ========================
 =
@@ -279,6 +320,33 @@ void R_DrawTranslatedColumn (void)
 #endif
         frac += fracstep;
     } while (count--);
+}
+
+void R_DrawTranslatedColumnLow()
+{
+    int         count;
+    byte        *dest;
+    fixed_t     frac, fracstep;
+
+    count = dc_yh - dc_yl;
+    if (count < 0)
+    {
+        return;
+    }
+
+    dest = ylookup[dc_yl] + columnofs[dc_x << 1];
+
+    fracstep = dc_iscale;
+    frac = dc_texturemid + (dc_yl - centery) * fracstep;
+
+    do
+    {
+        *dest = dc_colormap[dc_translation[dc_source[frac >> FRACBITS]]];
+        *(dest + 1) = *dest;
+        dest += SCREENWIDTH;
+        frac += fracstep;
+    }
+    while (count--);
 }
 
 /*
@@ -440,11 +508,12 @@ void R_DrawSpanLow (void)
     xfrac = ds_xfrac;
     yfrac = ds_yfrac;
 
-    dest = ylookup[ds_y] + columnofs[ds_x1];
+    dest = ylookup[ds_y] + columnofs[ds_x1 << 1];
     count = ds_x2 - ds_x1;
     do
     {
         spot = ((yfrac>>(16-6))&(63*64)) + ((xfrac>>16)&63);
+        *dest++ = ds_colormap[ds_source[spot]];
         *dest++ = ds_colormap[ds_source[spot]];
         xfrac += ds_xstep;
         yfrac += ds_ystep;
