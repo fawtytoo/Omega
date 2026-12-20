@@ -603,7 +603,6 @@ void IdentifyVersion (void)
     char *doom1wad, *doomwad, *doom2wad, *doom2fwad;
 
 #ifdef NORMALUNIX
-    char *home;
     char *doomwaddir;
     doomwaddir = getenv("DOOMWADDIR");
     if (!doomwaddir)
@@ -616,9 +615,6 @@ void IdentifyVersion (void)
     sprintf(doom2wad, "%s/doom2.wad", doomwaddir);
     doomwad = malloc(strlen(doomwaddir)+1+8+1);
     sprintf(doomwad, "%s/doom.wad", doomwaddir);
-    home = getenv("HOME");
-    if (!home) I_Error("Please set $HOME to your home directory");
-    sprintf(basedefault, "%s/.doomrc", home);
 #else
     strcpy (basedefault,"default.cfg");
     doom1wad = "doom1.wad";
