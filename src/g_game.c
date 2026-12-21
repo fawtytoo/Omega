@@ -69,18 +69,25 @@ byte            *savebuffer, *save_p;
 //
 // controls (have defaults)
 //
-int             key_right, key_left, key_up, key_down;
-int             key_strafeleft, key_straferight;
-int             key_fire, key_use, key_strafe, key_speed;
+int             key_right = KEY_RIGHTARROW;
+int             key_left = KEY_LEFTARROW;
+int             key_up = KEY_UPARROW;
+int             key_down = KEY_DOWNARROW;
+int             key_strafeleft = ',';
+int             key_straferight = '.';
+int             key_fire = KEY_RCTRL;
+int             key_use = ' ';
+int             key_strafe = KEY_RALT;
+int             key_speed = KEY_RSHIFT;
 
-int             mousebfire;
-int             mousebstrafe;
-int             mousebforward;
+int             mousebfire = 0;
+int             mousebstrafe = 1;
+int             mousebforward = 2;
 
-int             joybfire;
-int             joybstrafe;
-int             joybuse;
-int             joybspeed;
+int             joybfire = 0;
+int             joybstrafe = 1;
+int             joybuse = 3;
+int             joybspeed = 2;
 
 #define MAXPLMOVE       (forwardmove[1])
 

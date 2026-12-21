@@ -15,12 +15,12 @@ extern boolean  chat_on;        // in heads-up code
 //
 // defaulted values
 //
-int     mouseSensitivity;       // has default
-int     showMessages;                   // has default 0 = off, 1 = on
-int     sfxVolume;                      // has default 0 - 15
-int     musicVolume;                    // has default 0 - 15
-int     detailLevel;                    // has default, 0 = high, 1 = normal
-int     screenblocks;                   // has default
+int     mouseSensitivity = 5;
+int     showMessages = 1;       // 0 = off, 1 = on
+int     sfxVolume = 8;          // 0 - 15
+int     musicVolume = 8;        // 0 - 15
+int     detailLevel = 0;        // 0 = high, 1 = normal
+int     screenblocks = 9;
 int     screenSize;                     // temp for screenblocks (0-9)
 int     quickSaveSlot;          // -1 = no slot picked!
 

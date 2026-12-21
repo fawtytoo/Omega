@@ -214,8 +214,8 @@ int M_ReadFile (char const *name, byte **buffer)
 ==============================================================================
 */
 
-int     usemouse;
-int     usejoystick;
+int     usemouse = 1;
+int     usejoystick = 0;
 
 extern  int     key_right, key_left, key_up, key_down;
 extern  int     key_strafeleft, key_straferight;
@@ -263,17 +263,14 @@ typedef struct
 {
     char    *name;
     int     *location;
-    int     defaultvalue;
-    int     scantranslate;      // PC scan code hack
-    int     untranslated;       // lousy hack
 } default_t;
 
 default_t   defaults[] =
 {
-{"mouse_sensitivity",&mouseSensitivity, 5},
-{"sfx_volume",&sfxVolume, 8},
-{"music_volume",&musicVolume, 8},
-{"show_messages",&showMessages, 1},
+{"mouse_sensitivity", &mouseSensitivity},
+{"sfx_volume", &sfxVolume},
+{"music_volume", &musicVolume},
+{"show_messages", &showMessages},
 
 #ifdef __WATCOMC__
 #define SC_UPARROW              0x48
@@ -302,37 +299,37 @@ default_t   defaults[] =
 
 #ifdef NORMALUNIX
 
-{"key_right",&key_right, KEY_RIGHTARROW},
-{"key_left",&key_left, KEY_LEFTARROW},
-{"key_up",&key_up, KEY_UPARROW},
-{"key_down",&key_down, KEY_DOWNARROW},
-{"key_strafeleft",&key_strafeleft, ','},
-{"key_straferight",&key_straferight, '.'},
+{"key_right", &key_right},
+{"key_left", &key_left},
+{"key_up", &key_up},
+{"key_down", &key_down},
+{"key_strafeleft", &key_strafeleft},
+{"key_straferight", &key_straferight},
 
-{"key_fire",&key_fire, KEY_RCTRL},
-{"key_use",&key_use, ' '},
-{"key_strafe",&key_strafe, KEY_RALT},
-{"key_speed",&key_speed, KEY_RSHIFT},
+{"key_fire", &key_fire},
+{"key_use", &key_use},
+{"key_strafe", &key_strafe},
+{"key_speed", &key_speed},
 
-{"mb_used", &mb_used, 2},
+{"mb_used", &mb_used},
 
 #endif
 
-{"use_mouse",&usemouse, 1},
-{"mouseb_fire",&mousebfire,0},
-{"mouseb_strafe",&mousebstrafe,1},
-{"mouseb_forward",&mousebforward,2},
+{"use_mouse", &usemouse},
+{"mouseb_fire", &mousebfire},
+{"mouseb_strafe", &mousebstrafe},
+{"mouseb_forward", &mousebforward},
 
-{"use_joystick",&usejoystick, 0},
-{"joyb_fire",&joybfire,0},
-{"joyb_strafe",&joybstrafe,1},
-{"joyb_use",&joybuse,3},
-{"joyb_speed",&joybspeed,2},
+{"use_joystick", &usejoystick},
+{"joyb_fire", &joybfire},
+{"joyb_strafe", &joybstrafe},
+{"joyb_use", &joybuse},
+{"joyb_speed", &joybspeed},
 
-{"screenblocks",&screenblocks, 9},
-{"detaillevel",&detailLevel, 0},
+{"screenblocks", &screenblocks},
+{"detaillevel", &detailLevel},
 
-{"snd_channels",&numChannels, 3},
+{"snd_channels", &numChannels},
 
 #ifdef __WATCOMC__
 {"snd_musicdevice", &snd_DesiredMusicDevice, 0},
@@ -343,7 +340,7 @@ default_t   defaults[] =
 {"snd_mport", &snd_Mport, 0x330},
 #endif
 
-{"usegamma",&usegamma, 0},
+{"usegamma", &usegamma},
 
 {"chatmacro0", (int *) &chat_macros[0]},
 {"chatmacro1", (int *) &chat_macros[1]},
@@ -384,8 +381,7 @@ void M_SaveDefaults (void)
         if (defaults[i].scantranslate)
             defaults[i].location = &defaults[i].untranslated;
 #endif
-        if (defaults[i].defaultvalue > -0xfff
-          && defaults[i].defaultvalue < 0xfff)
+        if (strncmp(defaults[i].name, "chatmacro", 9) != 0)
         {
             v = *defaults[i].location;
             fprintf (f,"%s\t\t%i\n",defaults[i].name,v);
@@ -422,8 +418,6 @@ void M_LoadDefaults (void)
 // set everything to base values
 //
     numdefaults = sizeof(defaults)/sizeof(defaults[0]);
-    for (i=0 ; i<numdefaults ; i++)
-        *defaults[i].location = defaults[i].defaultvalue;
 
 //
 // check for a custom default file

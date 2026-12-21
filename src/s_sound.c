@@ -18,7 +18,7 @@ static boolean mus_paused;      // whether songs are mus_paused
 static musicinfo_t *mus_playing=0;  // music currently being played
 
 // following is set by the defaults code in M_misc
-int numChannels;        // number of channels available
+int     numChannels = 3;    // number of channels available
 
 static int nextcleanup;
 
