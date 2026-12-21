@@ -1,12 +1,5 @@
 // W_wad.c
 
-#ifdef NeXT
-#include <libc.h>
-#include <ctype.h>
-// next doesn't need a binary flag in open call
-#define O_BINARY    0
-#endif
-
 #ifdef __WATCOMC__
 #include <malloc.h>
 #include <io.h>

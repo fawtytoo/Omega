@@ -6,10 +6,6 @@
 #include <stdlib.h>
 #endif
 
-#ifdef __NeXT__
-#include <libc.h>
-#endif
-
 #ifdef NORMALUNIX
 #include <stdio.h>
 #include <stdlib.h>

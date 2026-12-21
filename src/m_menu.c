@@ -4,9 +4,7 @@
 #include "hu_stuff.h"
 extern  patch_t *hu_font[HU_FONTSIZE];
 extern  boolean message_dontfuckwithme;
-#ifdef __NeXT__
-#include <libc.h>
-#endif
+
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <stdlib.h>

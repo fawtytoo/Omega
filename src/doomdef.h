@@ -1079,10 +1079,6 @@ void V_MarkRect (int x, int y, int width, int height);
 
 // file locations
 
-#ifdef __NeXT__
-#define DEVMAPS "/flem/doom/"
-#define DEVDATA "/LocalId/"
-#endif
 #ifdef NORMALUNIX
 #define DEVMAPS "/flem/doom/"
 #define DEVDATA "/LocalId/"

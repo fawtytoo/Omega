@@ -738,9 +738,6 @@ viewangle =3128950784;
     framecount++;
     validcount++;
 
-#ifdef __NeXT__
-    RD_ClearMapWindow ();
-#endif
 #ifdef __WATCOMC__
     destview = destscreen+(viewwindowx>>2)+viewwindowy*80;
 #endif

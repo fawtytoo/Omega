@@ -1,13 +1,10 @@
 // M_misc.c
-#ifdef __NeXT__
-#include <libc.h>
-#else
+
 #include <sys/stat.h>
 #include <sys/types.h>
 //#include <direct.h>
 #include <fcntl.h>
 #include <stdlib.h>
-#endif
 
 #include <ctype.h>
 
@@ -301,20 +298,6 @@ default_t   defaults[] =
 {"key_use",&key_use, SC_SPACE,1},
 {"key_strafe",&key_strafe, SC_RALT,1},
 {"key_speed",&key_speed, SC_RSHIFT,1},
-#endif
-
-#ifdef __NeXT__
-{"key_right",&key_right, KEY_RIGHTARROW},
-{"key_left",&key_left, KEY_LEFTARROW},
-{"key_up",&key_up, KEY_UPARROW},
-{"key_down",&key_down, KEY_DOWNARROW},
-{"key_strafeleft",&key_strafeleft, ','},
-{"key_straferight",&key_straferight, '.'},
-
-{"key_fire",&key_fire, ' ',1},
-{"key_use",&key_use, 'x',1},
-{"key_strafe",&key_strafe, 'c',1},
-{"key_speed",&key_speed, 'z',1},
 #endif
 
 #ifdef NORMALUNIX
